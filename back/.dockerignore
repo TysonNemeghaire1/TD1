@@ -1,0 +1,44 @@
+# Node backend .dockerignore — réduit le contexte de build
+# Ignorer les dépendances locales (elles sont installées dans l'image)
+node_modules
+npm-debug.log*
+yarn-error.log*
+package-lock.json.lock
+
+# Dossiers locaux/OS
+.DS_Store
+.env
+.env.*
+*.local
+*.log
+logs
+coverage
+
+# IDE et config locaux
+.vscode
+.idea
+*.iml
+
+# Build artefacts / dist
+dist
+build
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+
+# Fichiers sensibles
+*.pem
+*.key
+
+# Autres
+*.tgz
+
+# Garder package.json et package-lock.json pour npm install
+!package.json
+!package-lock.json
+

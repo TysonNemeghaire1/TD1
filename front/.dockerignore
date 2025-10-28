@@ -1,0 +1,47 @@
+# Frontend .dockerignore — réduire le contexte pour build Angular
+node_modules
+npm-debug.log*
+yarn-error.log*
+package-lock.json.lock
+
+# Angular build output
+dist
+.tmp
+
+# Local env / secrets
+.env
+.env.*
+*.local
+
+# IDE / OS
+.DS_Store
+.vscode
+.idea
+*.iml
+
+# Tests / coverage
+coverage
+test-results
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+
+# Keep package.json and package-lock.json for install/ci
+!package.json
+!package-lock.json
+
+# Logs and archives
+*.log
+*.tgz
+
+# If you have e2e or other local folders, ignore them
+e2e
+
+# Keep nginx.conf if you need it in the image
+!nginx.conf
+
