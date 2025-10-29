@@ -29,32 +29,22 @@ jobs:
           cache: 'npm'
           cache-dependency-path: front/package-lock.json
 
-      - name: Prepare environment for headless Chrome (Ubuntu)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb libnss3 libatk1.0-0 libxss1 libgtk-3-0 fonts-liberation
-
       - name: Install dependencies (front)
+        working-directory: front
         run: |
-          cd front
           npm ci
-        working-directory: .
 
       - name: Lint (front)
+        working-directory: front
         run: |
-          cd front
           npm run lint
-        working-directory: .
 
       - name: Run front tests (Karma)
-        # Utilise xvfb-run pour s'assurer que ChromeHeadless peut s'exécuter en CI
+        # utilise xvfb-run si nécessaire pour ChromeHeadless
+        working-directory: front
         run: |
-          cd front
           export CI=true
-          # exécuter les tests en mode headless sans watch
           npx xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' npm test -- --watch=false --browsers=ChromeHeadless
-        working-directory: .
 
   build-and-push:
     name: Build et push des images Docker
