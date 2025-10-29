@@ -39,12 +39,18 @@ jobs:
         run: |
           npm run lint
 
+      - name: Prepare environment for headless Chrome (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libnss3 libatk1.0-0 libxss1 libgtk-3-0 fonts-liberation
+
       - name: Run front tests (Karma)
         # utilise xvfb-run si nécessaire pour ChromeHeadless
         working-directory: front
         run: |
           export CI=true
-          npx xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' npm test -- --watch=false --browsers=ChromeHeadless
+          xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' npm test -- --watch=false --browsers=ChromeHeadless
 
   build-and-push:
     name: Build et push des images Docker
