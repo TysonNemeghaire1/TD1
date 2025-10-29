@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: '24.7.0'
           cache: 'npm'
+          cache-dependency-path: front/package-lock.json
 
       - name: Prepare environment for headless Chrome (Ubuntu)
         if: runner.os == 'Linux'
