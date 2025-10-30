@@ -1,0 +1,323 @@
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <h1>📖 Mes Recettes</h1>
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      ➕ Nouvelle Recette
+    </button>
+  </header>
+
+  <!-- Filtres -->
+  <div class="filters">
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="🔍 Rechercher une recette..."
+        [value]="searchTerm()"
+        (input)="onSearchChange($any($event.target).value)"
+        class="search-input"
+      />
+    </div>
+
+    <div class="filter-group">
+      <select
+        [value]="selectedCategorie()"
+        (change)="onCategorieChange($any($event.target).value)"
+        class="filter-select"
+      >
+        <option value="">Toutes les catégories</option>
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat | titlecase }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Liste des recettes -->
+  <div class="recettes-grid">
+    @for (recette of filteredRecettes(); track recette.id) {
+      <div
+        class="recette-card"
+        tabindex="0"
+        role="button"
+        (click)="viewRecette(recette)"
+        (keyup.enter)="viewRecette(recette)"
+        (keyup.space)="viewRecette(recette)"
+      >
+        <div
+          class="recette-image"
+          [style.background-image]="recette.image_url ? 'url(' + recette.image_url + ')' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'"
+        >
+          <span class="categorie-badge">{{ recette.categorie }}</span>
+        </div>
+
+        <div class="recette-content">
+          <h3 class="recette-titre">{{ recette.titre }}</h3>
+          <p class="recette-description">{{ recette.description }}</p>
+
+          <div class="recette-meta">
+            @if (recette.temps_preparation) {
+              <span class="meta-item">
+                ⏱️ {{ recette.temps_preparation }}min
+              </span>
+            }
+            @if (recette.nombre_personnes) {
+              <span class="meta-item">
+                👥 {{ recette.nombre_personnes }} pers.
+              </span>
+            }
+            <span
+              class="difficulty-badge"
+              [style.background-color]="getDifficultyColor(recette.difficulte)"
+            >
+              {{ recette.difficulte }}
+            </span>
+          </div>
+
+          <div class="recette-actions">
+            <button
+              class="btn-icon btn-edit"
+              (click)="openEditModal(recette); $event.stopPropagation()"
+              title="Modifier"
+            >
+              ✏️
+            </button>
+            <button
+              class="btn-icon btn-delete"
+              (click)="deleteRecette(recette.id); $event.stopPropagation()"
+              title="Supprimer"
+            >
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Message si aucune recette -->
+  @if (filteredRecettes().length === 0) {
+    <div class="empty-state">
+      <p>😋 Aucune recette trouvée</p>
+      <button class="btn btn-primary" (click)="openCreateModal()">
+        Créer votre première recette
+      </button>
+    </div>
+  }
+</div>
+
+<!-- Modal Détails -->
+@if (selectedRecette()) {
+  <div class="modal-overlay" tabindex="0" role="button" (click)="closeDetail()" (keyup.escape)="closeDetail()">
+    <div class="modal-content modal-large" tabindex="0" role="dialog" (click)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeDetail()">✕</button>
+
+      <div class="detail-header">
+        <h2>{{ selectedRecette()?.titre }}</h2>
+        <span
+          class="difficulty-badge"
+          [style.background-color]="getDifficultyColor(selectedRecette()?.difficulte)"
+        >
+          {{ selectedRecette()?.difficulte }}
+        </span>
+      </div>
+
+      @if (selectedRecette()?.image_url) {
+        <div
+          class="detail-image"
+          [style.background-image]="'url(' + selectedRecette()?.image_url + ')'"
+        ></div>
+      }
+
+      <p class="detail-description">{{ selectedRecette()?.description }}</p>
+
+      <div class="detail-meta">
+        @if (selectedRecette()?.temps_preparation) {
+          <div class="meta-item">
+            <strong>⏱️ Préparation:</strong> {{ selectedRecette()?.temps_preparation }} min
+          </div>
+        }
+        @if (selectedRecette()?.temps_cuisson) {
+          <div class="meta-item">
+            <strong>🔥 Cuisson:</strong> {{ selectedRecette()?.temps_cuisson }} min
+          </div>
+        }
+        @if (selectedRecette()?.nombre_personnes) {
+          <div class="meta-item">
+            <strong>👥 Personnes:</strong> {{ selectedRecette()?.nombre_personnes }}
+          </div>
+        }
+        @if (selectedRecette()?.categorie) {
+          <div class="meta-item">
+            <strong>🍽️ Catégorie:</strong> {{ selectedRecette()?.categorie }}
+          </div>
+        }
+      </div>
+
+      <div class="detail-section">
+        <h3>🛒 Ingrédients</h3>
+        <pre class="detail-text">{{ selectedRecette()?.ingredients }}</pre>
+      </div>
+
+      <div class="detail-section">
+        <h3>👨‍🍳 Instructions</h3>
+        <pre class="detail-text">{{ selectedRecette()?.instructions }}</pre>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="closeDetail()">Fermer</button>
+        <button class="btn btn-primary" (click)="openEditModal(selectedRecette()!); closeDetail()">
+          Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal Création/Édition -->
+@if (showModal()) {
+  <div class="modal-overlay" tabindex="0" role="button" (click)="closeModal()" (keyup.escape)="closeModal()">
+    <div class="modal-content" tabindex="0" role="dialog" (click)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeModal()">✕</button>
+
+      <h2>{{ isEditMode() ? '✏️ Modifier' : '➕ Nouvelle' }} Recette</h2>
+
+      <!-- Afficher le message d'erreur s'il existe -->
+      @if (errorMessage()) {
+        <div class="form-error" style="color: #b91c1c; background-color: #fee2e2; padding: 12px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #fecaca;">
+          ⚠️ {{ errorMessage() }}
+        </div>
+      }
+
+      <form (ngSubmit)="saveRecette()" class="form">
+      <div class="form-group">
+        <label for="titre">Titre *</label>
+        <input
+          id="titre"
+          type="text"
+          [(ngModel)]="newRecette.titre"
+          name="titre"
+          required
+          class="form-input"
+          placeholder="Ex: Tarte aux pommes"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          [(ngModel)]="newRecette.description"
+          name="description"
+          rows="3"
+          class="form-input"
+          placeholder="Courte description de la recette..."
+        ></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="categorie">Catégorie</label>
+          <select id="categorie" [(ngModel)]="newRecette.categorie" name="categorie" class="form-input">
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat | titlecase }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="difficulte">Difficulté</label>
+          <select id="difficulte" [(ngModel)]="newRecette.difficulte" name="difficulte" class="form-input">
+            @for (diff of difficultes; track diff) {
+              <option [value]="diff">{{ diff | titlecase }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="temps_preparation">Temps préparation (min)</label>
+          <input
+            id="temps_preparation"
+            type="number"
+            [(ngModel)]="newRecette.temps_preparation"
+            name="temps_preparation"
+            class="form-input"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="temps_cuisson">Temps cuisson (min)</label>
+          <input
+            id="temps_cuisson"
+            type="number"
+            [(ngModel)]="newRecette.temps_cuisson"
+            name="temps_cuisson"
+            class="form-input"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="nombre_personnes">Personnes</label>
+          <input
+            id="nombre_personnes"
+            type="number"
+            [(ngModel)]="newRecette.nombre_personnes"
+            name="nombre_personnes"
+            class="form-input"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="image_url">URL Image</label>
+        <input
+          id="image_url"
+          type="text"
+          [(ngModel)]="newRecette.image_url"
+          name="image_url"
+          class="form-input"
+          placeholder="https://exemple.com/image.jpg"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="ingredients">Ingrédients *</label>
+        <textarea
+          id="ingredients"
+          [(ngModel)]="newRecette.ingredients"
+          name="ingredients"
+          rows="5"
+          required
+          class="form-input"
+          placeholder="Ex:&#10;400g de pâtes&#10;200g de lardons&#10;4 œufs&#10;..."
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="instructions">Instructions *</label>
+        <textarea
+          id="instructions"
+          [(ngModel)]="newRecette.instructions"
+          name="instructions"
+          rows="6"
+          required
+          class="form-input"
+          placeholder="Ex:&#10;1. Cuire les pâtes&#10;2. Faire revenir les lardons&#10;3. ..."
+        ></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">
+          Annuler
+        </button>
+        <button type="submit" class="btn btn-primary">
+          {{ isEditMode() ? 'Mettre à jour' : 'Créer' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+}
+
